@@ -1,0 +1,76 @@
+
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+body { margin:0; background:#111; }
+canvas { display:block; }
+</style>
+</head>
+<body>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128/examples/js/controls/OrbitControls.js"></script>
+
+<script>
+const W = window.innerWidth, H = 650;
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(45, W/H, 0.1, 5000);
+camera.position.set(0, -140, 120);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setSize(W, H);
+document.body.appendChild(renderer.domElement);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 1.2;
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+const dir = new THREE.DirectionalLight(0xffffff, 1.2);
+dir.position.set(200, -150, 260);
+scene.add(dir);
+
+// 테스트용 3D 원형 (부산 넣기 전 데모)
+const shape = new THREE.Shape();
+const R = 50;
+for(let i=0;i<=64;i++){
+  const a = (i/64)*Math.PI*2;
+  const x = Math.cos(a)*R;
+  const y = Math.sin(a)*R;
+  if(i===0) shape.moveTo(x,y);
+  else shape.lineTo(x,y);
+}
+
+const geometry = new THREE.ExtrudeGeometry(shape, {
+  depth: 20,
+  bevelEnabled: true,
+  bevelThickness: 2.2,
+  bevelSize: 1.6,
+  bevelSegments: 6
+});
+geometry.center();
+
+const material = new THREE.MeshStandardMaterial({
+  color: 0xffffff,
+  roughness: 0.45,
+  metalness: 0.06
+});
+
+const mesh = new THREE.Mesh(geometry, material);
+scene.add(mesh);
+
+function animate(){
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+
+</body>
+</html>
